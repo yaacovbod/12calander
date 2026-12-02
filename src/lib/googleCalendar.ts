@@ -1,4 +1,5 @@
 import type { EventCategory, EventItem, DateItem, MonthGroup } from '@/data/events'
+import { HOLIDAYS } from '@/data/holidays'
 
 // קריאת לוח גוגל דרך "הכתובת הסודית בפורמט iCal" והמרתו למבנה של האתר
 
@@ -46,6 +47,7 @@ interface RawEvent {
   start: string   // YYYYMMDD
   end: string     // YYYYMMDD, לא כולל (כמו בשאר האתר)
   time?: string   // HH:MM
+  cat?: EventCategory  // קטגוריה קבועה (חופשות משרד החינוך), אחרת מזוהה מהכותרת
 }
 
 function unescapeText(s: string): string {
@@ -175,7 +177,7 @@ export function toSchedule(raw: RawEvent[]): MonthGroup[] {
       if ([...byRange.values()].some(i => i.start === r.start)) item.id = key
       byRange.set(key, item)
     }
-    const cat = detectCategory(r.summary)
+    const cat = r.cat ?? detectCategory(r.summary)
     const ev: EventItem = { title: stripGrade(r.summary), cat, tags: tagsFor(cat, r.summary, r.description) }
     if (r.time) ev.time = r.time
     item.events.push(ev)
@@ -196,5 +198,8 @@ export async function fetchGoogleSchedule(url: string): Promise<MonthGroup[]> {
   if (!res.ok) throw new Error(`Google Calendar ${res.status}`)
   const text = await res.text()
   if (!text.includes('BEGIN:VCALENDAR')) throw new Error('Google Calendar: not an iCal response')
-  return toSchedule(parseIcs(text).filter(e => e.end > SCHOOL_YEAR_START))
+  const fromGoogle = parseIcs(text).filter(e => e.end > SCHOOL_YEAR_START)
+  // חופשה שכבר הוזנה בגוגל באותו תאריך לא תוצג פעמיים
+  const holidays = HOLIDAYS.filter(h => !fromGoogle.some(g => g.start === h.start && detectCategory(g.summary) === h.cat))
+  return toSchedule([...fromGoogle, ...holidays])
 }
