@@ -14,6 +14,7 @@ const CalendarView = dynamic(() => import('./CalendarView'), { ssr: false })
 const FILTER_GROUPS: { label: string; cats: EventCategory[]; color: string }[] = [
   { label: 'מבחן',           cats: ['mivhan', 'metakonet'], color: '#5A6B28' },
   { label: 'בגרויות',        cats: ['bagrut'],              color: '#8B2200' },
+  { label: 'מרתונים',        cats: ['marathon'],            color: '#0369a1' },
   { label: 'מועדים וחגים',   cats: ['holiday', 'memorial'], color: '#2A6030' },
   { label: 'פעילות וטיולים', cats: ['army', 'trip', 'special', 'gdna'],        color: '#1A7A6A' },
 ]
