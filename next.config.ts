@@ -1,7 +1,12 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  // האתר עבר לאתר המשותף לכל המחזורים. ה-API נשאר זמין כאן
+  async redirects() {
+    return [
+      { source: '/', destination: 'https://naimat-calendar.vercel.app/machzor-3', permanent: false },
+    ]
+  },
 };
 
 export default nextConfig;
