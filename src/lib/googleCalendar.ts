@@ -144,6 +144,15 @@ function displayLabel(start: string, end: string): string {
   return `${fmt(start)}–${fmt(last)}`
 }
 
+// סימון שכבה בסוגריים בסוף הכותרת יורד: "(יב)", "(י"ב)", "(יא+יב)", "(י'-י"ב)".
+// סוגריים עם תוכן אחר, כמו "(מתמטיקה)", נשארים
+const GRADE_TOKEN = `י\\s*["״'׳]{0,2}\\s*[אב]?\\s*["״'׳]?`
+const GRADE_SUFFIX = new RegExp(`\\s*\\(\\s*${GRADE_TOKEN}(?:\\s*[-+,ו]\\s*${GRADE_TOKEN})*\\s*\\)\\s*$`)
+
+export function stripGrade(title: string): string {
+  return title.replace(GRADE_SUFFIX, '').trim()
+}
+
 export function toSchedule(raw: RawEvent[]): MonthGroup[] {
   // אירועים עם אותו טווח תאריכים מתקבצים לכרטיס אחד, כמו בנתונים הידניים
   const byRange = new Map<string, DateItem>()
@@ -160,7 +169,7 @@ export function toSchedule(raw: RawEvent[]): MonthGroup[] {
       byRange.set(key, item)
     }
     const cat = detectCategory(r.summary)
-    const ev: EventItem = { title: r.summary, cat, tags: tagsFor(cat, r.description) }
+    const ev: EventItem = { title: stripGrade(r.summary), cat, tags: tagsFor(cat, r.description) }
     if (r.time) ev.time = r.time
     item.events.push(ev)
   }
