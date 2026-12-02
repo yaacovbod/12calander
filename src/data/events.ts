@@ -134,6 +134,11 @@ export const schedule: MonthGroup[] = [
   },
 ]
 
+// כרטיס זהוב וספירה חגיגית שמורים ליום הלימודים האחרון בלבד, לא לכל אירוע "מיוחד"
+export function isLastSchoolDay(title: string): boolean {
+  return /יום (ה)?לימודים (ה)?אחרון|סיום (שנת )?(ה)?לימודים|יום אחרון ללימודים/.test(title)
+}
+
 export const catColors: Record<EventCategory, { bg: string; color: string; border: string }> = {
   bagrut:    { bg: '#fceee8', color: '#8B2200', border: '#d4a090' },
   metakonet: { bg: '#e8f0f8', color: '#1A4A6B', border: '#90b8d8' },

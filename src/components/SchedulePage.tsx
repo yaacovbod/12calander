@@ -2,7 +2,7 @@
 
 import { useState, useMemo, useEffect } from 'react'
 import dynamic from 'next/dynamic'
-import { schedule as staticSchedule, EventCategory, DateItem, type MonthGroup } from '@/data/events'
+import { schedule as staticSchedule, EventCategory, DateItem, type MonthGroup, isLastSchoolDay } from '@/data/events'
 import EventCard from './EventCard'
 
 const EXAM_CATS = new Set<EventCategory>(['mivhan', 'metakonet', 'bagrut'])
@@ -14,8 +14,8 @@ const CalendarView = dynamic(() => import('./CalendarView'), { ssr: false })
 const FILTER_GROUPS: { label: string; cats: EventCategory[]; color: string }[] = [
   { label: 'מבחן',           cats: ['mivhan', 'metakonet'], color: '#5A6B28' },
   { label: 'בגרויות',        cats: ['bagrut'],              color: '#8B2200' },
-  { label: 'מועדים וחגים',   cats: ['holiday', 'memorial', 'special'], color: '#2A6030' },
-  { label: 'פעילות וטיולים', cats: ['army', 'trip'],        color: '#1A7A6A' },
+  { label: 'מועדים וחגים',   cats: ['holiday', 'memorial'], color: '#2A6030' },
+  { label: 'פעילות וטיולים', cats: ['army', 'trip', 'special', 'gdna'],        color: '#1A7A6A' },
 ]
 
 function parseDate(yyyymmdd: string): Date {
@@ -78,7 +78,7 @@ export default function SchedulePage() {
       map.set(item.id ?? item.start, { days, cat: examEvent.cat })
     })
     const lastDay = allItems.find(item =>
-      parseDate(item.end) > today && item.events.some(e => e.cat === 'special')
+      parseDate(item.end) > today && item.events.some(e => isLastSchoolDay(e.title))
     )
     if (lastDay) {
       const days = Math.round((parseDate(lastDay.start).getTime() - today.getTime()) / 86400000)

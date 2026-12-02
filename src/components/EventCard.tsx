@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { type DateItem, type EventCategory, catColors } from '@/data/events'
+import { type DateItem, type EventCategory, catColors, isLastSchoolDay } from '@/data/events'
 
 function timeToHHMM(time: string): string {
   return time.replace(':', '') + '00'
@@ -151,7 +151,7 @@ export default function EventCard({
   const [activeTab, setActiveTab] = useState(defaultTab)
   const isMulti = item.events.length > 1
   const activeCat = item.events[activeTab]?.cat ?? item.events[0].cat
-  const isLastDay = item.events.length === 1 && item.events[0].cat === 'special'
+  const isLastDay = item.events.length === 1 && isLastSchoolDay(item.events[0].title)
   const isAqua = item.events.length === 1 && item.events[0].title.includes('אקווה')
 
   return (
