@@ -119,14 +119,21 @@ export function parseIcs(ics: string): RawEvent[] {
   return events.filter(e => e.summary)
 }
 
-function tagsFor(cat: EventCategory, description: string): string[] {
+// הרצאות, שיחות וסדנאות מקבלות תווית "הרצאות". באירוע "מיוחד" היא מחליפה את התווית "מיוחד"
+const LECTURE_WORDS = /הרצא|שיחה|שיחת|סדנ/
+
+function tagsFor(cat: EventCategory, title: string, description: string): string[] {
   const extra = description
     .replace(/<[^>]+>/g, ' ')            // גוגל לפעמים שומר את התיאור כ-HTML
     .split(/[,\n]/)
     .map(s => s.trim())
     .filter(s => s && s.length <= 25)
     .slice(0, 4)
-  return [...new Set([CAT_LABEL[cat], ...extra])]
+  const isLecture = LECTURE_WORDS.test(title)
+  const base = isLecture
+    ? (cat === 'special' ? ['הרצאות'] : [CAT_LABEL[cat], 'הרצאות'])
+    : [CAT_LABEL[cat]]
+  return [...new Set([...base, ...extra])]
 }
 
 function dayLabel(start: string, end: string): string {
@@ -169,7 +176,7 @@ export function toSchedule(raw: RawEvent[]): MonthGroup[] {
       byRange.set(key, item)
     }
     const cat = detectCategory(r.summary)
-    const ev: EventItem = { title: stripGrade(r.summary), cat, tags: tagsFor(cat, r.description) }
+    const ev: EventItem = { title: stripGrade(r.summary), cat, tags: tagsFor(cat, r.summary, r.description) }
     if (r.time) ev.time = r.time
     item.events.push(ev)
   }
