@@ -23,7 +23,7 @@ export interface MonthGroup {
   items: DateItem[]
 }
 
-export const CUTOFF_DATE = new Date(2027, 1, 1) // 01/02/2027 — past end of current data
+export const CUTOFF_DATE = new Date(2027, 6, 31) // 31/07/2027: סוף שנת הלימודים. הנתונים מגיעים מגוגל קלנדר
 
 export const schedule: MonthGroup[] = [
   {

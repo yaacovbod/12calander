@@ -1,23 +1,12 @@
-import { put, list } from '@vercel/blob'
+import { put } from '@vercel/blob'
 import { NextResponse } from 'next/server'
-import { schedule as staticSchedule } from '@/data/events'
+import { getSchedule, BLOB_PATH } from '@/lib/getSchedule'
 
 export const dynamic = 'force-dynamic'
 
-const BLOB_PATH = 'events-data.json'
-
 export async function GET() {
-  try {
-    const { blobs } = await list({ prefix: BLOB_PATH })
-    if (blobs.length > 0) {
-      const res = await fetch(blobs[0].downloadUrl, { cache: 'no-store' })
-      const data = await res.json()
-      return NextResponse.json(data, { headers: { 'Access-Control-Allow-Origin': '*' } })
-    }
-  } catch (e) {
-    console.error('Blob GET error:', e)
-  }
-  return NextResponse.json(staticSchedule, { headers: { 'Access-Control-Allow-Origin': '*' } })
+  const data = await getSchedule()
+  return NextResponse.json(data, { headers: { 'Access-Control-Allow-Origin': '*' } })
 }
 
 export async function POST(req: Request) {

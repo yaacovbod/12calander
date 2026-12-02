@@ -6,7 +6,18 @@ import { catColors, CUTOFF_DATE, type EventItem, type MonthGroup } from '@/data/
 const MONTH_NAMES = ['ינואר','פברואר','מרץ','אפריל','מאי','יוני','יולי','אוגוסט','ספטמבר','אוקטובר','נובמבר','דצמבר']
 const DAY_NAMES   = ['א׳','ב׳','ג׳','ד׳','ה׳','ו׳','ש׳']
 
-const MONTHS_TO_SHOW: [number, number][] = [[2026,9],[2026,10],[2026,11],[2027,0]]
+// החודשים מחושבים מהנתונים: מהחודש הנוכחי (לא לפני ספטמבר 2026) ועד החודש של האירוע האחרון
+function monthsToShow(groups: MonthGroup[], today: Date): [number, number][] {
+  let lastKey = 0
+  groups.forEach(g => g.items.forEach(item => {
+    const last = new Date(+item.end.slice(0,4), +item.end.slice(4,6)-1, +item.end.slice(6,8) - 1)
+    lastKey = Math.max(lastKey, last.getFullYear() * 12 + last.getMonth())
+  }))
+  const firstKey = Math.max(2026 * 12 + 8, today.getFullYear() * 12 + today.getMonth())
+  const out: [number, number][] = []
+  for (let k = firstKey; k <= Math.min(lastKey, 2027 * 12 + 6); k++) out.push([Math.floor(k / 12), k % 12])
+  return out
+}
 
 function dateKey(d: Date): string {
   return `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`
@@ -108,10 +119,11 @@ function MonthGrid({ year, month, eventMap, today }: {
 export default function CalendarView({ schedule }: { schedule: MonthGroup[] }) {
   const eventMap = useMemo(() => buildEventMap(schedule), [schedule])
   const today    = useMemo(() => getToday(), [])
+  const months   = useMemo(() => monthsToShow(schedule, today), [schedule, today])
 
   return (
     <div id="calendar-view-inner">
-      {MONTHS_TO_SHOW.map(([y, m]) => (
+      {months.map(([y, m]) => (
         <MonthGrid
           key={`${y}-${m}`}
           year={y} month={m}
